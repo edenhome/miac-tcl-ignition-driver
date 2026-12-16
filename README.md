@@ -34,6 +34,8 @@ The output is `build/distributions/miac-tcl-home-0.1.0-unsigned.modl`. The build
 
 The initial artifact is **unsigned** and is not a ready-to-install production release. Sign it with the official [Ignition module signer](https://github.com/inductiveautomation/module-signer) and your own signing identity before installation. Keep signing keys outside version control. Follow the Gateway's normal module installation, certificate trust and restart process. Do not disable certificate verification to work around signing or HTTPS errors.
 
+Local development builds have also been signed using the project's self-signed certificate, renewed through 16 December 2031. See the [public certificate, fingerprint and signing notes](certificates/README.md) when testing that signed build on another Gateway. CI artifacts remain unsigned.
+
 ## Configure a device
 
 1. Install the signed module on a test Gateway with OPC UA available.
