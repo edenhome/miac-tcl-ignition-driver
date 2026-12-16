@@ -2,7 +2,7 @@
 
 An experimental native Java device driver for TCL Home air conditioners. Add one Ignition device connection per aircon using its TCL device ID and account credentials, then browse its OPC UA values into tags for Perspective or other Ignition clients.
 
-**Status: experimental development build, version 0.1.1 (b2026121616).** Compiles against the Ignition 8.3.1 SDK and has automated protocol tests. A self-signed build has been installed on Ignition Standard 8.3.2; module startup, device configuration, cloud connection, OPC browsing, live reads and persistent tag subscriptions have been verified with a real aircon. Power/setpoint writes through Ignition remain untested. Maker compatibility is enabled in the module hook but remains untested. This is an independent community project, not an official TCL or Inductive Automation product.
+**Status: experimental development build, version 0.1.1 (b2026121617).** Compiles against the Ignition 8.3.1 SDK and has automated protocol tests. A self-signed build has been installed on Ignition Standard 8.3.2; module startup, device configuration, cloud connection, OPC browsing, live reads and persistent tag subscriptions have been verified with a real aircon. Power/setpoint writes through Ignition remain untested. Maker compatibility is enabled in the module hook but remains untested. This is an independent community project, not an official TCL or Inductive Automation product.
 
 ## Features
 
@@ -30,7 +30,7 @@ Install JDK 17 or newer, then run:
 
 On Linux/macOS use `bash gradlew --no-daemon test validateModule`.
 
-The output is `build/distributions/miac-tcl-home-0.1.1.2026121616-unsigned.modl`. The build downloads the Ignition SDK for compilation; SDK jars are not packaged into the module. `core` contains the cloud client and protocol tests; `gateway` provides Ignition device configuration and OPC UA nodes.
+The output is `build/distributions/miac-tcl-home-0.1.1.2026121617-unsigned.modl`. The build downloads the Ignition SDK for compilation; SDK jars are not packaged into the module. `core` contains the cloud client and protocol tests; `gateway` provides Ignition device configuration and OPC UA nodes.
 
 The initial artifact is **unsigned** and is not a ready-to-install production release. Sign it with the official [Ignition module signer](https://github.com/inductiveautomation/module-signer) and your own signing identity before installation. Keep signing keys outside version control. Follow the Gateway's normal module installation, certificate trust and restart process. Do not disable certificate verification to work around signing or HTTPS errors.
 
@@ -88,10 +88,12 @@ The original 0.1.0 package required Ignition 8.3.2 and could not load on 8.3.1. 
 
 ## Release identity and bundled documentation
 
-Release version, build number and minimum Ignition version are configured in `gradle.properties`. The descriptor stores the four-part version `0.1.1.2026121616`; Ignition displays it as **0.1.1 (b2026121616)**. Build numbers must be positive signed 32-bit integers. Increase the checked-in build number for each new published package; do not silently reuse a release identity for different contents.
+Release version, build number and minimum Ignition version are configured in `gradle.properties`. The descriptor stores the four-part version `0.1.1.2026121617`; Ignition displays it as **0.1.1 (b2026121617)**. Build numbers must be positive signed 32-bit integers. Increase the checked-in build number for each new published package; do not silently reuse a release identity for different contents.
 
 The bundled documentation is generated from `module/doc/index.html` with the same release settings as the descriptor. The Gateway module Documentation menu opens the installation, configuration, UDT, OPC node and troubleshooting guide. A copy of `TCL_Aircon.json` is included alongside it for download. Package validation checks the displayed release identity, resolved placeholders and exact UDT contents.
 
-Use `build/distributions/miac-tcl-home-0.1.1.2026121616-signed.modl` for this release. Earlier 0.1.1 packages without an explicit build number are superseded.
+Use `build/distributions/miac-tcl-home-0.1.1.2026121617-signed.modl` for this release. Earlier 0.1.1 packages without an explicit build number are superseded.
 
-For build 2026121616, the Ignition SDK Version parser confirms the display string `0.1.1 (b2026121616)`. All eight file signatures, the minimum version 8.3.1, generated documentation, the relative UDT download link and exact signed/unsigned payload equality were verified. This build has not been installed on the main Gateway.
+For build 2026121617, the Ignition SDK Version parser confirms the display string `0.1.1 (b2026121617)`. All eight file signatures, the minimum version 8.3.1, generated documentation, the relative UDT download link and exact signed/unsigned payload equality were verified. Build 2026121617 has not been installed on the main Gateway. The preceding build 2026121616 was installed; its documentation and UDT URLs returned HTTP 200 when addressed directly, while the menu link contained an extra doc/ prefix.
+
+Build 2026121617 corrects the documentation menu: the module descriptor names `index.html`, relative to Ignition's documentation root. The HTML stays packaged at `doc/index.html`. Validation checks the resolved `doc/` plus descriptor path, preventing a repeated folder prefix.

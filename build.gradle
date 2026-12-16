@@ -45,7 +45,7 @@ tasks.register('moduleMetadata') {
                 xml.requiredFrameworkVersion('8')
                 xml.freeModule('true')
                 xml.license('license.html')
-                xml.documentation('doc/index.html')
+                xml.documentation('index.html')
                 xml.depends(scope: 'G', required: 'true', 'com.inductiveautomation.opcua')
                 xml.hook(scope: 'G', 'com.miac.tcl.gateway.ModuleHook')
                 xml.jar(scope: 'G', project(':gateway').tasks.jar.archiveFile.get().asFile.name)
@@ -93,6 +93,8 @@ tasks.register('validateModule') {
             assert zip.entries().toList().every { !it.name.contains('gateway-api') && !it.name.contains('ignition-common') }
             assert zip.getEntry('license.html') != null
             assert zip.getEntry('doc/index.html') != null
+            assert descriptor.documentation.text() == 'index.html'
+            assert zip.getEntry('doc/' + descriptor.documentation.text()) != null
             assert zip.getEntry('doc/TCL_Aircon.json') != null
             def docs = zip.getInputStream(zip.getEntry('doc/index.html')).getText('UTF-8')
             assert docs.contains("${rootProject.moduleReleaseVersion} (b${rootProject.moduleBuildNumber})")

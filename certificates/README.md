@@ -9,6 +9,6 @@
 
 The certificate was renewed using the existing signing key. Its fingerprint differs from the original three-year certificate, so a Gateway may require acceptance of this certificate when installing the renewed build. Verify the fingerprint above at the normal module installation prompt.
 
-The current local signed artifact is `build/distributions/miac-tcl-home-0.1.1.2026121616-signed.modl`. It uses the same five-year certificate above. All eight module file signatures were verified after signing, and the signed payload matches the unsigned 0.1.1 (b2026121616) package. Version 0.1.1 targets Ignition 8.3.1 and newer to correct the 8.3.2 minimum in the original 0.1.0 package.
+The current local signed artifact is `build/distributions/miac-tcl-home-0.1.1.2026121617-signed.modl`. It uses the same five-year certificate above. All eight module file signatures were verified after signing, and the signed payload matches the unsigned 0.1.1 (b2026121617) package. Version 0.1.1 targets Ignition 8.3.1 and newer to correct the 8.3.2 minimum in the original 0.1.0 package.
 
 Private keys, encrypted signing credentials and archived certificates remain excluded from Git. GitHub Actions produces unsigned builds; the presence of this public certificate does not make those artifacts signed.
