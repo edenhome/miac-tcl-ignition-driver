@@ -2,7 +2,7 @@
 
 An experimental native Java device driver for TCL Home air conditioners. Add one Ignition device connection per aircon using its TCL device ID and account credentials, then browse its OPC UA values into tags for Perspective or other Ignition clients.
 
-**Status: initial development build, version 0.1.0.** Compiles against the Ignition 8.3.2 SDK and has automated protocol tests. Installation, device configuration, tag subscriptions and writes have **not yet been validated inside an Ignition Gateway**. Maker compatibility is enabled in the module hook but remains untested. This is an independent community project, not an official TCL or Inductive Automation product.
+**Status: experimental development build, version 0.1.0.** Compiles against the Ignition 8.3.2 SDK and has automated protocol tests. A self-signed build has been installed on Ignition Standard 8.3.2; module startup, device configuration and cloud connection to a real aircon have been verified. OPC browsing, subscriptions and writes are still being validated. Maker compatibility is enabled in the module hook but remains untested. This is an independent community project, not an official TCL or Inductive Automation product.
 
 ## Features
 
@@ -34,13 +34,15 @@ The output is `build/distributions/miac-tcl-home-0.1.0-unsigned.modl`. The build
 
 The initial artifact is **unsigned** and is not a ready-to-install production release. Sign it with the official [Ignition module signer](https://github.com/inductiveautomation/module-signer) and your own signing identity before installation. Keep signing keys outside version control. Follow the Gateway's normal module installation, certificate trust and restart process. Do not disable certificate verification to work around signing or HTTPS errors.
 
-## Configure a device (intended workflow; Gateway validation pending)
+## Configure a device
 
 1. Install the signed module on a test Gateway with OPC UA available.
 2. Under device connections choose **TCL Home Aircon**.
 3. Enter a connection name, the device ID shown in TCL Home's **More device information**, username, password and poll interval.
 4. Repeat for each aircon. Devices with identical account credentials share authentication in memory.
 5. Browse the device in Ignition's OPC Browser, create tags, and bind the tags in Perspective.
+
+On Ignition 8.3.2, use Designer's OPC Browser to inspect live values. The Gateway OPC Quick Client was added in [8.3.3](https://inductiveautomation.com/downloads/releasenotes/8.3.3).
 
 Credentials must belong to an account containing the configured device. An unknown ID or offline device cannot receive commands through this driver.
 
@@ -72,6 +74,6 @@ Authentication failures are rate-limited. Check password login in TCL Home first
 
 ## Validation and contributions
 
-Automated tests cover cloud authentication and refresh, shared sessions, AWS request signatures, command payloads, rejected writes, host restrictions and reported-state behavior. They use synthetic fixtures and do not log into a real account. Remaining work includes Gateway lifecycle/configuration validation, actual OPC read/write tests, multi-device soak testing, and Maker testing.
+Automated tests cover cloud authentication and refresh, shared sessions, AWS request signatures, command payloads, rejected writes, host restrictions and reported-state behavior. They use synthetic fixtures and do not log into a real account. Local Standard 8.3.2 testing has verified signed module installation, startup after Gateway restart, device creation with an embedded password secret, and a connected real aircon. Remaining work includes OPC read/write and subscription tests, multi-device soak testing, and Maker testing.
 
 Bug reports should include Gateway/module versions, model/region, and sanitized error messages. Never include account passwords or tokens. MIT licensed; see [LICENSE](LICENSE) and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
