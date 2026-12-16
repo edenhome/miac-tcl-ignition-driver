@@ -2,7 +2,7 @@
 
 An experimental native Java device driver for TCL Home air conditioners. Add one Ignition device connection per aircon using its TCL device ID and account credentials, then browse its OPC UA values into tags for Perspective or other Ignition clients.
 
-**Status: experimental development build, version 0.1.0.** Compiles against the Ignition 8.3.2 SDK and has automated protocol tests. A self-signed build has been installed on Ignition Standard 8.3.2; module startup, device configuration and cloud connection to a real aircon have been verified. OPC browsing, subscriptions and writes are still being validated. Maker compatibility is enabled in the module hook but remains untested. This is an independent community project, not an official TCL or Inductive Automation product.
+**Status: experimental development build, version 0.1.0.** Compiles against the Ignition 8.3.2 SDK and has automated protocol tests. A self-signed build has been installed on Ignition Standard 8.3.2; module startup, device configuration, cloud connection, OPC browsing, live reads and persistent tag subscriptions have been verified with a real aircon. Power/setpoint writes through Ignition remain untested. Maker compatibility is enabled in the module hook but remains untested. This is an independent community project, not an official TCL or Inductive Automation product.
 
 ## Features
 
@@ -74,6 +74,6 @@ Authentication failures are rate-limited. Check password login in TCL Home first
 
 ## Validation and contributions
 
-Automated tests cover cloud authentication and refresh, shared sessions, AWS request signatures, command payloads, rejected writes, host restrictions and reported-state behavior. They use synthetic fixtures and do not log into a real account. Local Standard 8.3.2 testing has verified signed module installation, startup after Gateway restart, device creation with an embedded password secret, and a connected real aircon. Remaining work includes OPC read/write and subscription tests, multi-device soak testing, and Maker testing.
+Automated tests cover cloud authentication and refresh, shared sessions, AWS request signatures, command payloads, rejected writes, host restrictions and reported-state behavior. They use synthetic fixtures and do not log into a real account. Local Standard 8.3.2 testing has verified signed module installation, startup after Gateway restart, device creation with an embedded password secret, a connected real aircon, discovery of all 14 OPC nodes, and persistent OPC tags. Power, temperatures, connectivity and command diagnostics read with Good quality; room temperature and cloud-read timestamps updated during testing. Remaining work includes OPC write tests, multi-device soak testing, and Maker testing.
 
 Bug reports should include Gateway/module versions, model/region, and sanitized error messages. Never include account passwords or tokens. MIT licensed; see [LICENSE](LICENSE) and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
