@@ -46,6 +46,8 @@ On Ignition 8.3.2, use Designer's OPC Browser to inspect live values. The Gatewa
 
 Credentials must belong to an account containing the configured device. An unknown ID or offline device cannot receive commands through this driver.
 
+For reusable tag instances, import the [TCL_Aircon UDT](ignition/TCL_Aircon.json) and set its DeviceConnection parameter to the Gateway device connection name. See [UDT setup](ignition/README.md). The definition and live instance bindings have been validated on Standard 8.3.2.
+
 ## Tags
 
 | Tag | Type | Access / meaning |

@@ -1,0 +1,216 @@
+{
+  "name": "TCL_Aircon",
+  "parameters": {
+    "DeviceConnection": {
+      "dataType": "String",
+      "value": "TCL_Aircon_01"
+    },
+    "OpcServer": {
+      "dataType": "String",
+      "value": "Ignition OPC UA Server"
+    }
+  },
+  "tagType": "UdtType",
+  "tags": [
+    {
+      "dataType": "DateTime",
+      "name": "LastCloudRead",
+      "opcItemPath": {
+        "bindType": "parameter",
+        "binding": "ns\u003d1;s\u003d[{DeviceConnection}]LastCloudRead"
+      },
+      "opcServer": {
+        "bindType": "parameter",
+        "binding": "{OpcServer}"
+      },
+      "tagType": "AtomicTag",
+      "valueSource": "opc"
+    },
+    {
+      "dataType": "DateTime",
+      "name": "TemperatureLastChanged",
+      "opcItemPath": {
+        "bindType": "parameter",
+        "binding": "ns\u003d1;s\u003d[{DeviceConnection}]TemperatureLastChanged"
+      },
+      "opcServer": {
+        "bindType": "parameter",
+        "binding": "{OpcServer}"
+      },
+      "tagType": "AtomicTag",
+      "valueSource": "opc"
+    },
+    {
+      "dataType": "DateTime",
+      "name": "SetpointLastChanged",
+      "opcItemPath": {
+        "bindType": "parameter",
+        "binding": "ns\u003d1;s\u003d[{DeviceConnection}]SetpointLastChanged"
+      },
+      "opcServer": {
+        "bindType": "parameter",
+        "binding": "{OpcServer}"
+      },
+      "tagType": "AtomicTag",
+      "valueSource": "opc"
+    },
+    {
+      "dataType": "String",
+      "name": "DeviceId",
+      "opcItemPath": {
+        "bindType": "parameter",
+        "binding": "ns\u003d1;s\u003d[{DeviceConnection}]DeviceId"
+      },
+      "opcServer": {
+        "bindType": "parameter",
+        "binding": "{OpcServer}"
+      },
+      "tagType": "AtomicTag",
+      "valueSource": "opc"
+    },
+    {
+      "dataType": "Boolean",
+      "name": "CloudConnected",
+      "opcItemPath": {
+        "bindType": "parameter",
+        "binding": "ns\u003d1;s\u003d[{DeviceConnection}]CloudConnected"
+      },
+      "opcServer": {
+        "bindType": "parameter",
+        "binding": "{OpcServer}"
+      },
+      "tagType": "AtomicTag",
+      "valueSource": "opc"
+    },
+    {
+      "dataType": "String",
+      "name": "FaultCodes",
+      "opcItemPath": {
+        "bindType": "parameter",
+        "binding": "ns\u003d1;s\u003d[{DeviceConnection}]FaultCodes"
+      },
+      "opcServer": {
+        "bindType": "parameter",
+        "binding": "{OpcServer}"
+      },
+      "tagType": "AtomicTag",
+      "valueSource": "opc"
+    },
+    {
+      "dataType": "Boolean",
+      "name": "Power",
+      "opcItemPath": {
+        "bindType": "parameter",
+        "binding": "ns\u003d1;s\u003d[{DeviceConnection}]Power"
+      },
+      "opcServer": {
+        "bindType": "parameter",
+        "binding": "{OpcServer}"
+      },
+      "tagType": "AtomicTag",
+      "valueSource": "opc"
+    },
+    {
+      "dataType": "String",
+      "name": "LastCommandResult",
+      "opcItemPath": {
+        "bindType": "parameter",
+        "binding": "ns\u003d1;s\u003d[{DeviceConnection}]LastCommandResult"
+      },
+      "opcServer": {
+        "bindType": "parameter",
+        "binding": "{OpcServer}"
+      },
+      "tagType": "AtomicTag",
+      "valueSource": "opc"
+    },
+    {
+      "dataType": "Boolean",
+      "name": "Online",
+      "opcItemPath": {
+        "bindType": "parameter",
+        "binding": "ns\u003d1;s\u003d[{DeviceConnection}]Online"
+      },
+      "opcServer": {
+        "bindType": "parameter",
+        "binding": "{OpcServer}"
+      },
+      "tagType": "AtomicTag",
+      "valueSource": "opc"
+    },
+    {
+      "dataType": "DateTime",
+      "name": "PowerLastChanged",
+      "opcItemPath": {
+        "bindType": "parameter",
+        "binding": "ns\u003d1;s\u003d[{DeviceConnection}]PowerLastChanged"
+      },
+      "opcServer": {
+        "bindType": "parameter",
+        "binding": "{OpcServer}"
+      },
+      "tagType": "AtomicTag",
+      "valueSource": "opc"
+    },
+    {
+      "dataType": "Boolean",
+      "name": "CommandPending",
+      "opcItemPath": {
+        "bindType": "parameter",
+        "binding": "ns\u003d1;s\u003d[{DeviceConnection}]CommandPending"
+      },
+      "opcServer": {
+        "bindType": "parameter",
+        "binding": "{OpcServer}"
+      },
+      "tagType": "AtomicTag",
+      "valueSource": "opc"
+    },
+    {
+      "dataType": "String",
+      "name": "DeviceName",
+      "opcItemPath": {
+        "bindType": "parameter",
+        "binding": "ns\u003d1;s\u003d[{DeviceConnection}]DeviceName"
+      },
+      "opcServer": {
+        "bindType": "parameter",
+        "binding": "{OpcServer}"
+      },
+      "tagType": "AtomicTag",
+      "valueSource": "opc"
+    },
+    {
+      "dataType": "Float8",
+      "engUnit": "C",
+      "formatString": "0.0",
+      "name": "RoomTemperature",
+      "opcItemPath": {
+        "bindType": "parameter",
+        "binding": "ns\u003d1;s\u003d[{DeviceConnection}]RoomTemperature"
+      },
+      "opcServer": {
+        "bindType": "parameter",
+        "binding": "{OpcServer}"
+      },
+      "tagType": "AtomicTag",
+      "valueSource": "opc"
+    },
+    {
+      "dataType": "Float8",
+      "engUnit": "C",
+      "formatString": "0.0",
+      "name": "Setpoint",
+      "opcItemPath": {
+        "bindType": "parameter",
+        "binding": "ns\u003d1;s\u003d[{DeviceConnection}]Setpoint"
+      },
+      "opcServer": {
+        "bindType": "parameter",
+        "binding": "{OpcServer}"
+      },
+      "tagType": "AtomicTag",
+      "valueSource": "opc"
+    }
+  ]
+}
