@@ -1,8 +1,78 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><title>MIAC TCL Home Driver</title>
-<h1>MIAC TCL Home Driver 0.1.1</h1>
-<p>Experimental native driver for Ignition 8.3.1 and newer. Uses the unofficial TCL Home cloud protocol.</p>
-<p>Create a TCL Home Aircon device connection. Enter its device ID from TCL Home, account email, protected password, and a 10–3600 second poll interval.</p>
-<p>Browse the connection's OPC nodes and import them into Ignition tags for Perspective. Power and Setpoint are writable. Setpoint uses whole degrees Celsius, 16–31. CommandPending and LastCommandResult show asynchronous command confirmation.</p>
-<p>Successful cloud reads are not proof of fresh device measurements. LastCloudRead is the fetch time; the three LastChanged nodes are AWS per-property change timestamps. Offline values have uncertain quality. Connection failures produce bad quality on status values.</p>
-<p>Maker support is enabled in the module hook but remains unvalidated. This is not an official TCL or Inductive Automation product.</p>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MIAC TCL Home Driver — @MODULE_VERSION@ (b@MODULE_BUILD@)</title>
+<style>
+body { font: 16px/1.6 system-ui, sans-serif; color: #20313b; max-width: 960px; margin: 36px auto; padding: 0 24px; }
+h1, h2 { line-height: 1.25; } a { color: #006e83; } table { border-collapse: collapse; width: 100%; }
+th, td { border: 1px solid #cbd5dc; padding: 8px 12px; text-align: left; vertical-align: top; }
+th { background: #eef3f5; } code { background: #eef3f5; padding: 2px 4px; } .release { color: #50616c; }
+</style>
+</head>
+<body>
+<h1>MIAC TCL Home Driver</h1>
+<p class="release"><strong>@MODULE_VERSION@ (b@MODULE_BUILD@)</strong><br>
+Minimum Gateway: Ignition @IGNITION_VERSION@ · Java 17 bytecode · OPC UA module required</p>
+<p>An independent community driver for TCL Home air conditioners. It reads the TCL Home cloud and exposes OPC UA values for Ignition tags and Perspective. This is not an official TCL or Inductive Automation product.</p>
+<h2>Install or upgrade</h2>
+<ol>
+<li>Back up the Gateway and retain the previous signed module before upgrading.</li>
+<li>On the Gateway Modules page, select <strong>Install or Upgrade Module</strong> and upload the signed package. Follow the normal license and certificate prompts.</li>
+<li>Check that the module is active and the displayed version is <strong>@MODULE_VERSION@ (b@MODULE_BUILD@)</strong>.</li>
+<li>When upgrading this module, retain the existing device connections and tags. The module ID, device type, configuration fields and OPC paths remain unchanged.</li>
+</ol>
+<p>Version 0.1.1 corrects the previous 8.3.2 minimum requirement. This package compiles against the 8.3.1 SDK. Existing live-read validation was performed with 0.1.0 on Standard 8.3.2; runtime validation of this build on 8.3.1 remains pending. Maker compatibility is enabled but unvalidated.</p>
+<h2>Add an air conditioner</h2>
+<p>The aircon must already be paired in TCL Home. Use an account with password login; OTP-only login is not supported. The Gateway needs internet access to TCL Home and its AWS services.</p>
+<ol>
+<li>Create a device connection of type <strong>TCL Home Aircon</strong> and give it a unique connection name.</li>
+<li>Enter the <strong>Device ID</strong> from TCL Home → More device information. This is not the aircon's IP address.</li>
+<li>Enter the TCL Home account username and password using Ignition's protected secret field.</li>
+<li>Set the poll interval: default 30 seconds; allowed range 10–3600 seconds.</li>
+<li>Save and browse the connection in Designer's OPC Browser. Check CloudConnected, Online, timestamps and tag quality.</li>
+</ol>
+<p>Create one device connection per aircon. Devices with identical account credentials share a cloud login and request queue. Each device still performs its own status read; their scans are not combined into one account-wide read.</p>
+<h2>Import and use the UDT</h2>
+<p><a href="TCL_Aircon.json" download>Download the bundled TCL_Aircon UDT definition</a>. The definition contains no account credentials. Existing UDTs do not need reimporting for this upgrade.</p>
+<ol>
+<li>In Designer's Tag Browser, open <strong>UDT Definitions</strong> in the target tag provider and import the JSON file.</li>
+<li>Create an instance of <code>TCL_Aircon</code> in your desired tag folder.</li>
+<li>Set <code>DeviceConnection</code> to the exact Gateway connection name, including spaces and case. This is not the TCL device ID.</li>
+<li>Leave <code>OpcServer</code> as <code>Ignition OPC UA Server</code> unless your OPC connection uses a different name.</li>
+<li>Verify that values and quality resolve before binding Perspective components.</li>
+</ol>
+<h2>OPC values</h2>
+<table>
+<thead><tr><th>Node</th><th>Type / access</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td>DeviceId / DeviceName</td><td>String · read</td><td>Cloud device identity.</td></tr>
+<tr><td>Online</td><td>Boolean · read</td><td>Device online flag reported by TCL.</td></tr>
+<tr><td>CloudConnected</td><td>Boolean · read</td><td>The last cloud read succeeded.</td></tr>
+<tr><td>Power</td><td>Boolean · read/write</td><td>Reported power state; write to request on/off.</td></tr>
+<tr><td>Setpoint</td><td>Double · read/write</td><td>Target temperature; whole degrees Celsius from 16 to 31.</td></tr>
+<tr><td>RoomTemperature</td><td>Double · read</td><td>Reported temperature in Celsius, including Fahrenheit-configured aircons.</td></tr>
+<tr><td>LastCloudRead</td><td>DateTime · read</td><td>Cloud retrieval time, not the measurement time.</td></tr>
+<tr><td>PowerLastChanged / SetpointLastChanged / TemperatureLastChanged</td><td>DateTime · read</td><td>Per-property timestamps from cloud metadata.</td></tr>
+<tr><td>FaultCodes</td><td>String · read</td><td>Reported fault JSON.</td></tr>
+<tr><td>CommandPending</td><td>Boolean · read</td><td>A command is waiting for reported-state confirmation.</td></tr>
+<tr><td>LastCommandResult</td><td>String · read</td><td>Command confirmation, rejection or timeout details.</td></tr>
+</tbody>
+</table>
+<h2>Commands and data freshness</h2>
+<p>A successful OPC write means that a command was queued, not that the aircon has physically changed. Monitor <code>CommandPending</code>, <code>LastCommandResult</code> and reported Power/Setpoint. Confirmation waits up to 30 seconds for a matching online cloud report. Failed writes are not automatically resent. A value already matching the request does not prove a new physical transition.</p>
+<p>Cloud reports can be cached or stale. Check Online and the per-property timestamps as well as LastCloudRead. Offline reports retain values with uncertain quality; communication failures produce bad communication quality. Missing measurements are not replaced with zero. Power and setpoint writes through Ignition remain unvalidated on a real Gateway.</p>
+<h2>Troubleshooting</h2>
+<ul>
+<li><strong>Minimum version load error:</strong> confirm the Gateway is @IGNITION_VERSION@ or newer and that you selected this build.</li>
+<li><strong>Login failure:</strong> confirm password login works in TCL Home, check the account and device ID, and allow for authentication backoff.</li>
+<li><strong>Certificate / HTTPS error:</strong> use the Gateway JVM's normal trusted-certificate configuration. Windows browser trust alone may differ.</li>
+<li><strong>Tags do not resolve:</strong> check the UDT DeviceConnection and OpcServer parameters, OPC browsing and device connection status.</li>
+<li><strong>Command timeout:</strong> inspect Online, LastCommandResult and cloud timestamps before issuing another command.</li>
+</ul>
+<p>The cloud protocol is undocumented and can change. Model and region compatibility varies. Protect write permissions through Ignition's normal access controls. This module does not provide safety interlocking or guaranteed control availability.</p>
+<h2>Source and support</h2>
+<p><a href="https://github.com/edenhome/miac-tcl-ignition-driver">Source and build instructions</a> · <a href="https://github.com/edenhome/miac-tcl-ignition-driver/issues">Report an issue</a>. Include module and Gateway versions and sanitized error details. Never include account passwords, tokens, Gateway backups or device exports.</p>
+</body>
 </html>

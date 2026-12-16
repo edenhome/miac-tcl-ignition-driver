@@ -1,6 +1,11 @@
+ext.moduleReleaseVersion = providers.gradleProperty('moduleVersion').get()
+ext.moduleBuildNumber = providers.gradleProperty('moduleBuild').get()
+assert moduleReleaseVersion ==~ /\d+\.\d+\.\d+/
+assert moduleBuildNumber.toInteger() > 0
+
 allprojects {
     group = 'com.miac.ignition.tcl'
-    version = '0.1.1'
+    version = "${rootProject.moduleReleaseVersion}.${rootProject.moduleBuildNumber}"
     repositories {
         mavenCentral()
         maven { url = uri('https://nexus.inductiveautomation.com/repository/inductiveautomation-releases') }
@@ -12,10 +17,19 @@ subprojects {
     java { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
     tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8'; options.release = 17 }
     tasks.withType(Test).configureEach { useJUnitPlatform() }
+    tasks.withType(Jar).configureEach {
+        manifest.attributes('Implementation-Version': project.version.toString())
+    }
 }
 tasks.register('moduleMetadata') {
     dependsOn ':gateway:jar', ':core:jar'
     outputs.file(layout.buildDirectory.file('module-metadata/module.xml'))
+    outputs.file(layout.buildDirectory.file('module-metadata/doc/index.html'))
+    outputs.file(layout.buildDirectory.file('module-metadata/doc/TCL_Aircon.json'))
+    inputs.property('moduleVersion', project.version.toString())
+    inputs.property('ignitionVersion', providers.gradleProperty('ignitionVersion').getOrElse('8.3.1'))
+    inputs.file('module/doc/index.html')
+    inputs.file('ignition/TCL_Aircon.json')
     doLast {
         def output = layout.buildDirectory.file('module-metadata/module.xml').get().asFile
         output.parentFile.mkdirs()
@@ -41,13 +55,20 @@ tasks.register('moduleMetadata') {
             }
         }
         output.text = '<?xml version="1.0" encoding="UTF-8"?>\n' + text
+        def documentation = new File(output.parentFile, 'doc/index.html')
+        documentation.parentFile.mkdirs()
+        documentation.setText(file('module/doc/index.html').getText('UTF-8')
+                .replace('@MODULE_VERSION@', rootProject.moduleReleaseVersion)
+                .replace('@MODULE_BUILD@', rootProject.moduleBuildNumber)
+                .replace('@IGNITION_VERSION@', providers.gradleProperty('ignitionVersion').getOrElse('8.3.1')), 'UTF-8')
+        new File(documentation.parentFile, 'TCL_Aircon.json').bytes = file('ignition/TCL_Aircon.json').bytes
     }
 }
 tasks.register('module', Zip) {
     dependsOn 'moduleMetadata'
     archiveFileName = "miac-tcl-home-${project.version}-unsigned.modl"
     destinationDirectory = layout.buildDirectory.dir('distributions')
-    from('module')
+    from('module') { exclude 'doc/index.html' }
     from(layout.buildDirectory.dir('module-metadata'))
     from(project(':gateway').tasks.named('jar'))
     from(project(':gateway').configurations.runtimeClasspath)
@@ -72,6 +93,12 @@ tasks.register('validateModule') {
             assert zip.entries().toList().every { !it.name.contains('gateway-api') && !it.name.contains('ignition-common') }
             assert zip.getEntry('license.html') != null
             assert zip.getEntry('doc/index.html') != null
+            assert zip.getEntry('doc/TCL_Aircon.json') != null
+            def docs = zip.getInputStream(zip.getEntry('doc/index.html')).getText('UTF-8')
+            assert docs.contains("${rootProject.moduleReleaseVersion} (b${rootProject.moduleBuildNumber})")
+            assert docs.contains("Ignition ${descriptor.requiredIgnitionVersion.text()}")
+            assert !docs.contains('@MODULE_') && !docs.contains('@IGNITION_')
+            assert zip.getInputStream(zip.getEntry('doc/TCL_Aircon.json')).bytes == file('ignition/TCL_Aircon.json').bytes
             logger.lifecycle("Validated ${archive.name}")
         }
     }
