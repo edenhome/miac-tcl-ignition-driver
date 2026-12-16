@@ -1,0 +1,15 @@
+def sdkVersion = providers.gradleProperty('ignitionVersion').getOrElse('8.3.2')
+dependencies {
+    implementation project(':core')
+    compileOnly "com.inductiveautomation.ignitionsdk:ignition-common:${sdkVersion}"
+    compileOnly "com.inductiveautomation.ignitionsdk:gateway-api:${sdkVersion}"
+    compileOnly "com.inductiveautomation.ignitionsdk:driver-api:${sdkVersion}"
+    compileOnly 'com.google.code.findbugs:jsr305:3.0.2'
+}
+tasks.register('sdkClasspath') {
+    doLast {
+        def output = layout.buildDirectory.file('sdk-classpath.txt').get().asFile
+        output.parentFile.mkdirs()
+        output.text = configurations.compileClasspath.asPath
+    }
+}

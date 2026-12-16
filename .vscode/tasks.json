@@ -1,0 +1,6 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {"label":"Test and build TCL module","type":"process","command":"${workspaceFolder}/gradlew.bat","args":["test","module"],"options":{"cwd":"${workspaceFolder}"},"problemMatcher":["$javac"]}
+  ]
+}

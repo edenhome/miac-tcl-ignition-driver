@@ -1,0 +1,77 @@
+allprojects {
+    group = 'com.miac.ignition.tcl'
+    version = '0.1.0'
+    repositories {
+        mavenCentral()
+        maven { url = uri('https://nexus.inductiveautomation.com/repository/inductiveautomation-releases') }
+        maven { url = uri('https://nexus.inductiveautomation.com/repository/inductiveautomation-thirdparty') }
+    }
+}
+subprojects {
+    apply plugin: 'java-library'
+    java { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
+    tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8'; options.release = 17 }
+    tasks.withType(Test).configureEach { useJUnitPlatform() }
+}
+tasks.register('moduleMetadata') {
+    dependsOn ':gateway:jar', ':core:jar'
+    outputs.file(layout.buildDirectory.file('module-metadata/module.xml'))
+    doLast {
+        def output = layout.buildDirectory.file('module-metadata/module.xml').get().asFile
+        output.parentFile.mkdirs()
+        def text = new StringWriter()
+        def xml = new groovy.xml.MarkupBuilder(text)
+        xml.modules {
+            xml.module {
+                xml.name('MIAC TCL Home Driver')
+                xml.id('com.miac.ignition.tcl')
+                xml.version(project.version)
+                xml.description('TCL Home aircon cloud driver: reported status, power and setpoint control.')
+                xml.requiredIgnitionVersion(providers.gradleProperty('ignitionVersion').getOrElse('8.3.2'))
+                xml.requiredFrameworkVersion('8')
+                xml.freeModule('true')
+                xml.license('license.html')
+                xml.documentation('doc/index.html')
+                xml.depends(scope: 'G', required: 'true', 'com.inductiveautomation.opcua')
+                xml.hook(scope: 'G', 'com.miac.tcl.gateway.ModuleHook')
+                xml.jar(scope: 'G', project(':gateway').tasks.jar.archiveFile.get().asFile.name)
+                project(':gateway').configurations.runtimeClasspath.files.sort().each { dependency ->
+                    if (dependency.name.endsWith('.jar')) xml.jar(scope: 'G', dependency.name)
+                }
+            }
+        }
+        output.text = '<?xml version="1.0" encoding="UTF-8"?>\n' + text
+    }
+}
+tasks.register('module', Zip) {
+    dependsOn 'moduleMetadata'
+    archiveFileName = "miac-tcl-home-${project.version}-unsigned.modl"
+    destinationDirectory = layout.buildDirectory.dir('distributions')
+    from('module')
+    from(layout.buildDirectory.dir('module-metadata'))
+    from(project(':gateway').tasks.named('jar'))
+    from(project(':gateway').configurations.runtimeClasspath)
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    reproducibleFileOrder = true
+    preserveFileTimestamps = false
+}
+tasks.register('validateModule') {
+    dependsOn 'module'
+    doLast {
+        def archive = tasks.named('module').get().archiveFile.get().asFile
+        new java.util.zip.ZipFile(archive).withCloseable { zip ->
+            def document = new groovy.xml.XmlParser().parse(zip.getInputStream(zip.getEntry('module.xml')))
+            assert document.name() == 'modules'
+            assert document.module.size() == 1
+            def descriptor = document.module[0]
+            assert descriptor.id.text() == 'com.miac.ignition.tcl'
+            assert descriptor.version.text() == project.version.toString()
+            assert descriptor.hook.text() == 'com.miac.tcl.gateway.ModuleHook'
+            descriptor.jar.each { assert zip.getEntry(it.text()) != null }
+            assert zip.entries().toList().every { !it.name.contains('gateway-api') && !it.name.contains('ignition-common') }
+            assert zip.getEntry('license.html') != null
+            assert zip.getEntry('doc/index.html') != null
+            logger.lifecycle("Validated ${archive.name}")
+        }
+    }
+}

@@ -1,2 +1,77 @@
-# miac-tcl-ignition-driver
-Experimental native Ignition 8.3 driver for TCL Home air conditioners: status, power and temperature control.
+# MIAC TCL Home Driver for Ignition
+
+An experimental native Java device driver for TCL Home air conditioners. Add one Ignition device connection per aircon using its TCL device ID and account credentials, then browse its OPC UA values into tags for Perspective or other Ignition clients.
+
+**Status: initial development build, version 0.1.0.** Compiles against the Ignition 8.3.2 SDK and has automated protocol tests. Installation, device configuration, tag subscriptions and writes have **not yet been validated inside an Ignition Gateway**. Maker compatibility is enabled in the module hook but remains untested. This is an independent community project, not an official TCL or Inductive Automation product.
+
+## Features
+
+- Per-device configuration: device ID, TCL Home username/password, and poll interval (default 30 seconds, minimum 10).
+- Shared cloud sessions for devices using the same account credentials.
+- Reported power, setpoint, room temperature, online state, fault data and diagnostics.
+- Writable power and whole-degree setpoint, 16–31 °C.
+- Commands are confirmed against reported cloud state; accepting a write is not confirmation that the aircon changed.
+- Temperatures are exposed in Celsius, including devices reporting Fahrenheit.
+- Passwords use Ignition's secret configuration field; cloud tokens remain in memory.
+
+## Requirements
+
+Ignition 8.3.2 or newer with the OPC UA module, a supported TCL Home account with password login, and aircons already paired in TCL Home. OTP-only login is not implemented. The Gateway needs HTTPS access to TCL's account/cloud services and the account's AWS Cognito/IoT region. This implementation uses the cloud protocol; a local IP address is not required and offline LAN control is not implemented.
+
+TCL Home cloud services and models vary by region. Support for every TCL model or account region is not established.
+
+## Build
+
+Install JDK 17 or newer, then run:
+
+```powershell
+.\gradlew.bat --no-daemon test validateModule
+```
+
+On Linux/macOS use `bash gradlew --no-daemon test validateModule`.
+
+The output is `build/distributions/miac-tcl-home-0.1.0-unsigned.modl`. The build downloads the Ignition SDK for compilation; SDK jars are not packaged into the module. `core` contains the cloud client and protocol tests; `gateway` provides Ignition device configuration and OPC UA nodes.
+
+The initial artifact is **unsigned** and is not a ready-to-install production release. Sign it with the official [Ignition module signer](https://github.com/inductiveautomation/module-signer) and your own signing identity before installation. Keep signing keys outside version control. Follow the Gateway's normal module installation, certificate trust and restart process. Do not disable certificate verification to work around signing or HTTPS errors.
+
+## Configure a device (intended workflow; Gateway validation pending)
+
+1. Install the signed module on a test Gateway with OPC UA available.
+2. Under device connections choose **TCL Home Aircon**.
+3. Enter a connection name, the device ID shown in TCL Home's **More device information**, username, password and poll interval.
+4. Repeat for each aircon. Devices with identical account credentials share authentication in memory.
+5. Browse the device in Ignition's OPC Browser, create tags, and bind the tags in Perspective.
+
+Credentials must belong to an account containing the configured device. An unknown ID or offline device cannot receive commands through this driver.
+
+## Tags
+
+| Tag | Type | Access / meaning |
+| --- | --- | --- |
+| DeviceId / DeviceName | String | Read-only identity |
+| Online | Boolean | Device online flag reported by the cloud |
+| CloudConnected | Boolean | Last cloud read succeeded |
+| Power | Boolean | Read/write reported power |
+| Setpoint | Double | Read/write; whole degrees, 16–31 °C |
+| RoomTemperature | Double | Read-only °C |
+| LastCloudRead | DateTime | Time of successful retrieval, not a device heartbeat |
+| PowerLastChanged / SetpointLastChanged / TemperatureLastChanged | DateTime | Per-field cloud metadata timestamps |
+| FaultCodes | String | Reported fault JSON |
+| CommandPending | Boolean | Command awaiting reported-state confirmation |
+| LastCommandResult | String | Confirmation, rejection or timeout details |
+
+A successful OPC write means the request was queued. Watch `CommandPending` and `LastCommandResult`, and use the reported Power/Setpoint values for feedback. Confirmation waits up to 30 seconds. The driver does not automatically resend a failed command. A value already matching the request cannot prove a new physical transition.
+
+Cloud shadows are cached reports and can be stale even when retrieval succeeds. Check Online, timestamps and tag quality. Communication failures produce bad communication quality; offline reports retain values with uncertain quality. Missing measurements are not replaced with zero.
+
+## Security and troubleshooting
+
+Keep account credentials, Gateway backups, tokens, signing keys and device exports out of public issues. Use Ignition's normal access controls to restrict writes. TLS validation is enabled using the Gateway JVM's trusted certificates. If a corporate proxy or antivirus inspects HTTPS, configure its authorized CA in the Gateway JVM trust store; Windows browser trust alone may not be enough.
+
+Authentication failures are rate-limited. Check password login in TCL Home first. This driver uses undocumented vendor cloud interfaces that can change without notice. It does not provide a safety interlock or guaranteed control availability.
+
+## Validation and contributions
+
+Automated tests cover cloud authentication and refresh, shared sessions, AWS request signatures, command payloads, rejected writes, host restrictions and reported-state behavior. They use synthetic fixtures and do not log into a real account. Remaining work includes Gateway lifecycle/configuration validation, actual OPC read/write tests, multi-device soak testing, and Maker testing.
+
+Bug reports should include Gateway/module versions, model/region, and sanitized error messages. Never include account passwords or tokens. MIT licensed; see [LICENSE](LICENSE) and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

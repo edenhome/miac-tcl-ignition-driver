@@ -1,0 +1,3 @@
+pluginManagement { repositories { gradlePluginPortal(); mavenCentral() } }
+rootProject.name = 'miac_tcl_ignition_driver'
+include 'core', 'gateway'
