@@ -1,6 +1,6 @@
 allprojects {
     group = 'com.miac.ignition.tcl'
-    version = '0.1.0'
+    version = '0.1.1'
     repositories {
         mavenCentral()
         maven { url = uri('https://nexus.inductiveautomation.com/repository/inductiveautomation-releases') }
@@ -27,7 +27,7 @@ tasks.register('moduleMetadata') {
                 xml.id('com.miac.ignition.tcl')
                 xml.version(project.version)
                 xml.description('TCL Home aircon cloud driver: reported status, power and setpoint control.')
-                xml.requiredIgnitionVersion(providers.gradleProperty('ignitionVersion').getOrElse('8.3.2'))
+                xml.requiredIgnitionVersion(providers.gradleProperty('ignitionVersion').getOrElse('8.3.1'))
                 xml.requiredFrameworkVersion('8')
                 xml.freeModule('true')
                 xml.license('license.html')
@@ -66,6 +66,7 @@ tasks.register('validateModule') {
             def descriptor = document.module[0]
             assert descriptor.id.text() == 'com.miac.ignition.tcl'
             assert descriptor.version.text() == project.version.toString()
+            assert descriptor.requiredIgnitionVersion.text() == providers.gradleProperty('ignitionVersion').getOrElse('8.3.1')
             assert descriptor.hook.text() == 'com.miac.tcl.gateway.ModuleHook'
             descriptor.jar.each { assert zip.getEntry(it.text()) != null }
             assert zip.entries().toList().every { !it.name.contains('gateway-api') && !it.name.contains('ignition-common') }

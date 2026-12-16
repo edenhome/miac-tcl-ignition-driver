@@ -2,7 +2,7 @@
 
 An experimental native Java device driver for TCL Home air conditioners. Add one Ignition device connection per aircon using its TCL device ID and account credentials, then browse its OPC UA values into tags for Perspective or other Ignition clients.
 
-**Status: experimental development build, version 0.1.0.** Compiles against the Ignition 8.3.2 SDK and has automated protocol tests. A self-signed build has been installed on Ignition Standard 8.3.2; module startup, device configuration, cloud connection, OPC browsing, live reads and persistent tag subscriptions have been verified with a real aircon. Power/setpoint writes through Ignition remain untested. Maker compatibility is enabled in the module hook but remains untested. This is an independent community project, not an official TCL or Inductive Automation product.
+**Status: experimental development build, version 0.1.1.** Compiles against the Ignition 8.3.1 SDK and has automated protocol tests. A self-signed build has been installed on Ignition Standard 8.3.2; module startup, device configuration, cloud connection, OPC browsing, live reads and persistent tag subscriptions have been verified with a real aircon. Power/setpoint writes through Ignition remain untested. Maker compatibility is enabled in the module hook but remains untested. This is an independent community project, not an official TCL or Inductive Automation product.
 
 ## Features
 
@@ -16,7 +16,7 @@ An experimental native Java device driver for TCL Home air conditioners. Add one
 
 ## Requirements
 
-Ignition 8.3.2 or newer with the OPC UA module, a supported TCL Home account with password login, and aircons already paired in TCL Home. OTP-only login is not implemented. The Gateway needs HTTPS access to TCL's account/cloud services and the account's AWS Cognito/IoT region. This implementation uses the cloud protocol; a local IP address is not required and offline LAN control is not implemented.
+Ignition 8.3.1 or newer with the OPC UA module, a supported TCL Home account with password login, and aircons already paired in TCL Home. OTP-only login is not implemented. The Gateway needs HTTPS access to TCL's account/cloud services and the account's AWS Cognito/IoT region. This implementation uses the cloud protocol; a local IP address is not required and offline LAN control is not implemented.
 
 TCL Home cloud services and models vary by region. Support for every TCL model or account region is not established.
 
@@ -81,3 +81,7 @@ Authentication failures are rate-limited. Check password login in TCL Home first
 Automated tests cover cloud authentication and refresh, shared sessions, AWS request signatures, command payloads, rejected writes, host restrictions and reported-state behavior. They use synthetic fixtures and do not log into a real account. Local Standard 8.3.2 testing has verified signed module installation, startup after Gateway restart, device creation with an embedded password secret, a connected real aircon, discovery of all 14 OPC nodes, and persistent OPC tags. Power, temperatures, connectivity and command diagnostics read with Good quality; room temperature and cloud-read timestamps updated during testing. Remaining work includes OPC write tests, multi-device soak testing, and Maker testing.
 
 Bug reports should include Gateway/module versions, model/region, and sanitized error messages. Never include account passwords or tokens. MIT licensed; see [LICENSE](LICENSE) and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+
+## Version 0.1.1 compatibility correction
+
+The original 0.1.0 package required Ignition 8.3.2 and could not load on 8.3.1. Version 0.1.1 lowers both the compile SDK and module minimum to 8.3.1. Module ID, device type, configuration schema and OPC paths are unchanged. Install the signed 0.1.1 package as an upgrade to the existing module. The UDT does not need reimporting. The 8.3.1 SDK build, all 12 protocol tests, module descriptor validation and signed-file verification pass. Runtime validation of 0.1.1 on an 8.3.1 Gateway remains to be completed.

@@ -1,6 +1,6 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><title>MIAC TCL Home Driver</title>
-<h1>MIAC TCL Home Driver 0.1.0</h1>
-<p>Experimental native driver for Ignition 8.3.2 and newer. Uses the unofficial TCL Home cloud protocol.</p>
+<h1>MIAC TCL Home Driver 0.1.1</h1>
+<p>Experimental native driver for Ignition 8.3.1 and newer. Uses the unofficial TCL Home cloud protocol.</p>
 <p>Create a TCL Home Aircon device connection. Enter its device ID from TCL Home, account email, protected password, and a 10–3600 second poll interval.</p>
 <p>Browse the connection's OPC nodes and import them into Ignition tags for Perspective. Power and Setpoint are writable. Setpoint uses whole degrees Celsius, 16–31. CommandPending and LastCommandResult show asynchronous command confirmation.</p>
 <p>Successful cloud reads are not proof of fresh device measurements. LastCloudRead is the fetch time; the three LastChanged nodes are AWS per-property change timestamps. Offline values have uncertain quality. Connection failures produce bad quality on status values.</p>
